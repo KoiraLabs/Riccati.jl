@@ -2,5 +2,5 @@
 # This file is part of Riccati.jl, distributed under the MIT License.
 # See the LICENSE file in the project root for details.
 
-const MatrixOrFloat = Union{AbstractMatrix{AbstractFloat},AbstractFloat}
-const VectorOrFloat = Union{AbstractVector{AbstractFloat},AbstractFloat}
+const MatrixOrReal = Union{AbstractMatrix,Real}
+const VectorOrReal = Union{AbstractVector,Real}
