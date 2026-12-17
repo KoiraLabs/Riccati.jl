@@ -9,9 +9,9 @@ An abstract type for subtyping RiccatiSolution objects.
 """
 abstract type AbstractRiccatiSolution end
 
-struct RiccatiSolution{Tx<:Matrix,Tu<:Matrix,Tnu<:Matrix} <: AbstractRiccatiSolution
-    x::Tx
-    u::Tu
-    nu::Tnu
-    κ::Float64
+struct RiccatiSolution{T<:AbstractMatrix, Tκ<:Real} <: AbstractRiccatiSolution
+    x::T
+    u::T
+    nu::T
+    κ::Tκ
 end

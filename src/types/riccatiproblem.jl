@@ -3,29 +3,29 @@
 # See the LICENSE file in the project root for details.
 
 # AUXILIARY DATATYPES ---------------------------------------------------------------------
-struct Weights{TWx<:MatrixOrReal,TWu<:MatrixOrReal,TWz<:MatrixOrReal,TWf<:MatrixOrReal}
-    Wx::TWx
-    Wu::TWu
-    Wz::TWz
-    Wf::TWf
+struct Weights{T<:AbstractFloat, M<:AbstractMatrix{T}}
+    Wx::M
+    Wu::M
+    Wz::M
+    Wf::M
 end
 
-struct Dynamics{TA<:MatrixOrReal,TB<:MatrixOrReal}
-    A::TA
-    B::TB
+struct Dynamics{T<:AbstractFloat, M<:AbstractMatrix{T}}
+    A::M
+    B::M
 end
 
-struct Bounds{Txl<:VectorOrReal,Txu<:VectorOrReal,Tul<:VectorOrReal,Tuu<:VectorOrReal}
-    x_lb::Txl
-    x_ub::Txu
-    u_lb::Tul
-    u_ub::Tuu
+struct Bounds{T<:AbstractFloat, V<:AbstractVector{T}}
+    x_lb::V
+    x_ub::V
+    u_lb::V
+    u_ub::V
 end
 
-struct Constraints{THx<:MatrixOrReal,THu<:MatrixOrReal,Th<:VectorOrReal}
-    Hx::THx
-    Hu::THu
-    h::Th
+struct Constraints{T<:AbstractFloat, M<:AbstractMatrix{T}, V<:AbstractVector{T}}
+    Hx::M
+    Hu::M
+    h::V
 end
 
 # MAIN DATATYPE ---------------------------------------------------------------------------
@@ -60,7 +60,11 @@ Use the function `solve!(ocp; x0, w)` to solve the problem and `x,u,nu = ocp.sol
 retrieve the solution. In a receding-horizon loop, use `u[:,t] = ocp.sol.u[:,1]`.
 """
 struct RiccatiProblem{
-    TWGT<:Weights,TDYN<:Dynamics,TBND<:Bounds,TCNS<:Constraints,TSOL<:RiccatiSolution
+    TWGT<:Weights,
+    TDYN<:Dynamics,
+    TBND<:Bounds,
+    TCNS<:Constraints,
+    TSOL<:RiccatiSolution
 } <: AbstractRiccatiProblem
     # Problem data
     isSolved::Bool
@@ -76,16 +80,17 @@ struct RiccatiProblem{
 end
 
 # CONSTRUCTORS
-function RiccatiProblem(N::Int, Nx::Int, Nu::Int)
-    return RiccatiProblem(
-        false,
-        N,
-        Nx,
-        Nu,
-        Weights(0, 0, 0, 0),
-        Dynamics(0, 0),
-        Bounds(-Inf, Inf, -Inf, Inf),
-        Constraints(zeros(0, 0), zeros(0, 0), zeros(0)),
-        RiccatiSolution(zeros(Nx, N+1), zeros(Nu, N), zeros(0, 0), 1.0),
-    )
+function RiccatiProblem(N::Int, Nx::Int, Nu::Int, ::Type{T}=Float64) where {T}
+    weights = Weights(zeros(T,Nx,Nx), zeros(T,Nu,Nu), zeros(T,Nx,Nu), zeros(T,Nx,Nx))
+    dynamics = Dynamics(zeros(T,Nx,Nx), zeros(T,Nx,Nu))
+    bounds = Bounds(fill(T(-Inf),Nx), fill(T(Inf),Nx), fill(T(-Inf),Nu), fill(T(Inf),Nu))
+    constr = Constraints(zeros(T,0,0), zeros(T,0,0), zeros(T,0))
+    sol = RiccatiSolution(zeros(T,Nx,N+1), zeros(T,Nu,N), zeros(T,0,0), T(1.0))
+
+    return RiccatiProblem(false, N, Nx, Nu, weights, dynamics, bounds, constr, sol)
+end
+
+# DISPLAY
+function Base.show(io::IO, ::AbstractRiccatiProblem)
+    return print(io, "RiccatiProblem")
 end
